@@ -12,7 +12,7 @@
 {% if modify %}<form method="post" action="{{ action }}">
 <input type="hidden" name="snapshot" value="{{ entry.id }}">
 <label class="d-block alert alert-warning"><input type="checkbox" name="confirm" required> {{ text_confirm }}</label>
-{% if entry.kind=='product' %}<select name="field" class="form-select mb-2" required><option value="">—</option>{% for key,pair in entry.payload %}{% if key in ['price','quantity','status','sort_order','model','sku','minimum','subtract','shipping'] and pair.before is not null and pair.after is not null %}<option value="{{ key|e }}">{{ key|e }}</option>{% endif %}{% endfor %}</select><button class="btn btn-primary" name="op" value="undo">{{ text_restore }}</button>{% endif %}
+{% if entry.kind=='product' %}<select name="field" class="form-select mb-2" required><option value="">—</option>{% for key,pair in entry.payload %}{% if key in ['price','quantity','status','sort_order','model','minimum','subtract','shipping'] and pair.before is not null and pair.after is not null %}<option value="{{ key|e }}">{{ key|e }}</option>{% endif %}{% endfor %}</select><button class="btn btn-primary" name="op" value="undo">{{ text_restore }}</button>{% endif %}
 </form>{% endif %}
 <hr>{% endif %}
 <form action="index.php" method="get" class="row g-2 mb-3">

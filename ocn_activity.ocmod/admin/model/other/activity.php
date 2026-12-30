@@ -16,7 +16,7 @@ class Activity extends \Opencart\System\Engine\Model {
 		'sale/order.deleteOrder/before'=>'before','sale/order.deleteOrder/after'=>'after',
 		'sale/order.call/before'=>'before','sale/order.call/after'=>'after'
 	];
-	private const SAFE = ['price','quantity','status','sort_order','model','sku','minimum','subtract','shipping'];
+	private const SAFE = ['price','quantity','status','sort_order','model','minimum','subtract','shipping'];
 	private const OPTIONS = ['config_currency','config_language_catalog','config_language_admin','config_country_id','config_seo_url','config_maintenance','config_stock_checkout','config_checkout_id','config_account_id','config_theme','config_timezone'];
 	private static array $pending = [];
 
@@ -33,6 +33,7 @@ class Activity extends \Opencart\System\Engine\Model {
 		}
 		$row=$this->db->query("SELECT ".implode(',',self::SAFE).',manufacturer_id'." FROM `{$p}product` WHERE product_id=$id")->row;
 		if ($row) {
+			$row['sku'] = array_column($this->db->query("SELECT value FROM `{$p}product_code` WHERE product_id=$id AND code='SKU' ORDER BY value")->rows,'value');
 			$row['categories'] = array_column($this->db->query("SELECT category_id FROM `{$p}product_to_category` WHERE product_id=$id ORDER BY category_id")->rows,'category_id');
 			$row['attributes'] = $this->db->query("SELECT attribute_id,language_id,text FROM `{$p}product_attribute` WHERE product_id=$id ORDER BY attribute_id,language_id")->rows;
 		}
