@@ -1,0 +1,33 @@
+{{ header }}{{ column_left }}
+<div id="content"><div class="page-header"><div class="container-fluid">
+<a class="btn btn-outline-secondary float-end" href="{{ back }}">{{ button_back }}</a><h1>{{ heading_title }}</h1>
+</div></div><div class="container-fluid">
+{{ notice }}
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+{% if done %}<div class="alert alert-success">{{ text_success }}</div>{% endif %}
+<section class="card card-body mb-3">
+{% if entry %}
+<h3 class="h5">{{ entry.kind|e }} #{{ entry.entity_id }} · {{ entry.created }}</h3>
+<pre style="max-height:26rem;white-space:pre-wrap">{{ details|e }}</pre>
+{% if modify %}<form method="post" action="{{ action }}">
+<input type="hidden" name="snapshot" value="{{ entry.id }}">
+<label class="d-block alert alert-warning"><input type="checkbox" name="confirm" required> {{ text_confirm }}</label>
+{% if entry.kind=='product' %}<select name="field" class="form-select mb-2" required><option value="">—</option>{% for key,pair in entry.payload %}{% if key in ['price','quantity','status','sort_order','model','sku','minimum','subtract','shipping'] and pair.before is not null and pair.after is not null %}<option value="{{ key|e }}">{{ key|e }}</option>{% endif %}{% endfor %}</select><button class="btn btn-primary" name="op" value="undo">{{ text_restore }}</button>{% endif %}
+</form>{% endif %}
+<hr>{% endif %}
+<form action="index.php" method="get" class="row g-2 mb-3">
+<input type="hidden" name="route" value="extension/ocn_activity/other/activity"><input type="hidden" name="user_token" value="{{ user_token }}">
+{% for field,label in {'kind':text_type,'user_id':text_user,'entity_id':'ID','date':text_date} %}
+<label class="col-md-2">{{ label }}<input class="form-control" type="{{ field=='date'?'date':(field=='kind'?'text':'number') }}" name="{{ field }}" value="{{ attribute(filter,field)|e }}"></label>{% endfor %}
+<div class="col-md-4 align-self-end"><button class="btn btn-primary">{{ button_filter }}</button>
+{% if filter.offset %}<button name="offset" value="{{ filter.offset-50 }}" class="btn btn-light">←</button>{% endif %}
+{% if rows|length==50 %}<button name="offset" value="{{ filter.offset+50 }}" class="btn btn-light">→</button>{% endif %}</div>
+</form>
+<div class="table-responsive"><table class="table table-hover"><thead><tr><th>{{ text_date }}</th><th>{{ text_type }}</th><th>ID</th><th>{{ text_user }}</th><th></th></tr></thead>
+<tbody>{% for row in rows %}<tr><td>{{ row.created }}</td><td>{{ row.kind|e }}</td><td>{{ row.entity_id }}</td><td>{{ row.user_id }}</td><td><a href="{{ action }}&amp;snapshot={{ row.id }}">{{ text_preview }}</a></td></tr>{% else %}<tr><td colspan="5">{{ text_empty }}</td></tr>{% endfor %}</tbody></table></div>
+{% if modify and purge %}<details><summary>{{ text_days }} · {{ days }}</summary>
+<form method="post" action="{{ action }}"><input class="form-control" type="number" name="days" min="0" max="3650" value="{{ days }}" required>
+<p>{{ help_days }}</p><label><input type="checkbox" name="confirm" required> {{ text_confirm }}</label>
+<button class="btn btn-primary" name="op" value="retention">{{ button_save }}</button></form></details>{% endif %}
+</section><details class="card card-body"><summary>{{ text_version }}</summary>{{ panel }}</details></div></div>
+{{ footer }}
